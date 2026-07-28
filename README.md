@@ -29,6 +29,12 @@ generated UUID (`--session-id` on the first turn, `--resume` after that).
 the dashboard tab icon, in the tab header and splash, as a spinner while
 Claude is thinking, and in the wallpaper.
 
+**Desktop pets** — the Claude Code creature as a shimeji, redrawn in each pose
+caelestia's shimeji player asks for, so it wanders along the bottom of your
+screen.
+
+![Shimeji poses: idle, two walk frames, look up, sleep, lay down, dangle, eat](docs/shimeji.png)
+
 ## Requirements
 
 - [caelestia-shell](https://github.com/caelestia-dots/shell) (or a fork, e.g.
@@ -64,6 +70,8 @@ up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
 | `shell/modules/` | patched QML, mirroring the shell's own tree |
 | `scheme/claude/main/` | `dark.txt` / `light.txt` colour definitions |
 | `scheme/apply.py` | applies a scheme desktop-wide |
+| `shimeji/claude/` | desktop-pet sprites |
+| `shimeji/generate.py` | regenerates the sprites |
 | `wallpaper/generate.py` | regenerates the marks and wallpaper |
 | `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
 
@@ -87,6 +95,26 @@ by writing the colours into caelestia's state and calling the same
 The consequence is that `claude` will not show up in `caelestia scheme list`,
 and picking another scheme from the GUI replaces it — re-run `apply.py` to get
 it back.
+
+## Desktop pets
+
+Enable them in `~/.config/caelestia/shell.json`:
+
+```json
+"shimeji": {
+    "enabled": true,
+    "path": "root:/assets/shimeji/claude/",
+    "count": 3,
+    "autoHide": true
+}
+```
+
+`autoHide` keeps them out of the way unless the workspace is empty or only has
+floating windows — set it to `false` if you want them around all the time.
+
+The sprites are generated, not hand-drawn: `shimeji/generate.py` redraws the
+mark's own geometry per pose, so tweaking a leg lift or an eye shape is an edit
+to a table rather than to sixteen images.
 
 ## Notes
 

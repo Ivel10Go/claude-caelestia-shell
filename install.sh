@@ -34,6 +34,11 @@ info "installing Claude tab, marks and patched components"
 cp "$REPO/assets/claude-spark.svg" "$REPO/assets/claude-code.svg" "$USER_DIR/assets/"
 cp -r "$REPO/shell/modules/." "$USER_DIR/modules/"
 
+# ── 2b. shimeji sprites ──────────────────────────────────────────────────────
+info "installing shimeji sprites"
+mkdir -p "$USER_DIR/assets/shimeji/claude"
+cp "$REPO/shimeji/claude/"*.png "$USER_DIR/assets/shimeji/claude/"
+
 # ── 3. colour scheme ─────────────────────────────────────────────────────────
 info "applying colour scheme"
 python3 "$REPO/scheme/apply.py" "${1:-dark}"
