@@ -26,8 +26,13 @@ it uses whatever you are already logged in as. Session context is kept with a
 generated UUID (`--session-id` on the first turn, `--resume` after that).
 
 **Marks** — the Claude spark and the Claude Code mark, used as the bar logo,
-the dashboard tab icon, in the tab header and splash, as a spinner while
-Claude is thinking, and in the wallpaper.
+the dashboard tab icon, in the tab header and splash, and in the wallpaper.
+
+**Animated mascot** — the mark drawn live instead of loaded as an image, so it
+can move: it waves at you from the Claude Code splash, does curls with a
+dumbbell while Claude is thinking, hops when the answer lands, dozes off if you
+leave the tab open, and waves back from the bar logo when you point at it.
+[More below](#animated-mascot).
 
 **Desktop pets** — the Claude Code creature as a shimeji, redrawn in each pose
 caelestia's shimeji player asks for, so it wanders along the bottom of your
@@ -79,13 +84,17 @@ up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
 | `shimeji/claude/` | desktop-pet sprites |
 | `shimeji/generate.py` | regenerates the sprites |
 | `mediagif/` | the typing animation and its generator |
+| `shell/modules/mascot/` | the animated mascot component |
+| `mascot/preview.qml` | runs every mascot animation side by side |
+| `mascot/capture.py` | redraws `docs/mascot.png` from the real component |
 | `wallpaper/generate.py` | regenerates the marks and wallpaper |
 | `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
 
-Four QML files are touched. `ClaudeTab.qml` is new; `Content.qml` registers the
-tab, `Tabs.qml` gains an optional image icon so the tab can use the spark
-instead of a material glyph, and `OsIcon.qml` swaps the distro logo in the bar
-for the Claude Code mark.
+Five QML files ship. `ClaudeTab.qml` and `mascot/ClaudeMascot.qml` are new;
+`Content.qml` registers the tab, `Tabs.qml` gains an optional image icon so the
+tab can use the spark instead of a material glyph, and `OsIcon.qml` swaps the
+distro logo in the bar for the Claude Code mark — as the mascot, so it can react
+to the pointer.
 
 ## Switching schemes
 
@@ -102,6 +111,59 @@ by writing the colours into caelestia's state and calling the same
 The consequence is that `claude` will not show up in `caelestia scheme list`,
 and picking another scheme from the GUI replaces it — re-run `apply.py` to get
 it back.
+
+## Animated mascot
+
+The shimeji sprites and the typing GIF are baked frames — caelestia's own
+players flip through them at a fixed rate, and there is nothing to hook an
+animation onto. `shell/modules/mascot/ClaudeMascot.qml` takes the other route:
+it draws the mark from its own geometry, as live rectangles, so every part of it
+is a property something can animate.
+
+```qml
+ClaudeMascot {
+    mascotSize: 44
+    animation: busy ? "curl" : "idle"
+
+    onFinished: mood = "idle"   // one-shots report back
+}
+```
+
+| | |
+|---|---|
+| `idle` | breathing, with a blink on its own irregular clock |
+| `think` | glances left and right, taps a foot, spark pulsing overhead |
+| `curl` | picks up a dumbbell, presses it overhead, holds, lowers it, rests |
+| `wave` | a hello, three swings of the nubs, back to neutral |
+| `celebrate` | crouch, jump, landing squash and a springy settle |
+| `sleep` | eyes shut, long slow breathing, a `z` drifting off |
+
+![Each animation sampled across five moments: idle, think, curl, wave, celebrate, sleep](docs/mascot.png)
+
+Each one is a timeline over the rig — `bodyDy`, `squash`, `tilt`, `eyeOpen`,
+`armAngle`, `legLen` and the rest — rather than a flipbook. What sells the
+motion is the timing rather than the poses: the beats are deliberately uneven,
+easing is asymmetric (the dumbbell goes up faster than it comes down, on
+`OutBack` rather than `OutQuad`), and the holds are as authored as the moves.
+The curl hangs at the top of the press and the mascot sits still for a beat
+before the next rep, which is what keeps a loop from reading as one.
+
+At rest the rig draws exactly the rectangles in `assets/claude-code.svg`, so
+`playing: false` gives back the plain mark — which is how the bar logo can be
+the mascot without the bar ever twitching on its own. It waves when the pointer
+is over it and hops when you click through to the launcher.
+
+Where it shows up:
+
+- **bar logo** — still on its own, waves on hover, hops on click
+- **Claude Code splash** — waves once, then breathes; falls asleep after 45s
+- **status row** — does curls while `Thinking…`, hops when the reply lands
+
+To see all of them without installing anything:
+
+```sh
+qml mascot/preview.qml
+```
 
 ## Desktop pets
 

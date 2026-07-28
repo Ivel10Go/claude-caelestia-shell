@@ -4,9 +4,14 @@ import qs.components
 import qs.components.effects
 import qs.services
 import qs.utils
+import "../../mascot"
 
 Item {
     id: root
+
+    // What the logo is doing. It sits perfectly still as the plain mark until
+    // you touch it, so the bar stays quiet.
+    property string mood: ""
 
     implicitWidth: Math.round(Tokens.font.body.large.pointSize * 1.2)
     implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.2)
@@ -14,7 +19,11 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
+        hoverEnabled: true
+        onEntered: root.mood = "wave"
+        onExited: root.mood = ""
         onClicked: {
+            root.mood = "celebrate";
             const screenState = ShellState.forActive();
             screenState.launcher = !screenState.launcher;
         }
@@ -29,13 +38,17 @@ Item {
     Component {
         id: claudeCodeLogo
 
-        Image {
-            readonly property int size: Math.round(Tokens.font.body.large.pointSize * 1.5)
+        // The rig draws the same rectangles as assets/claude-code.svg, so with
+        // nothing playing this is the mark, unchanged.
+        ClaudeMascot {
+            mascotSize: Math.round(Tokens.font.body.large.pointSize * 1.5)
+            markColor: Colours.palette.m3primary
+            holeColor: Colours.palette.m3surface
 
-            source: Qt.resolvedUrl("../../../assets/claude-code.svg")
-            sourceSize.width: size
-            sourceSize.height: size
-            smooth: true
+            animation: root.mood
+            playing: root.mood !== ""
+
+            onFinished: root.mood = ""
         }
     }
 
