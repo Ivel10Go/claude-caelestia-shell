@@ -10,6 +10,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.utils
+import "../mascot"
 
 Item {
     id: root
@@ -28,6 +29,10 @@ Item {
     property bool busy: false
     property string transcript: ""
     property int elapsed: 0
+
+    // What the little mascot in the status row is doing when it is not busy —
+    // it hops once after a reply lands, then goes back to idling.
+    property string mascotMood: "idle"
 
     readonly property bool ready: claudeBin !== "" && sessionId !== ""
 
@@ -138,6 +143,7 @@ Item {
                 if (reply !== "") {
                     root.appendEntry("assistant", reply);
                     root.hasSession = true;
+                    root.mascotMood = "celebrate";
                 }
             }
         }
@@ -288,6 +294,32 @@ Item {
                         color: root.cMuted
                         font: Tokens.font.mono.small
                     }
+
+                    // Waves once when the splash appears, then settles into
+                    // breathing — and dozes off if you leave it sitting there.
+                    ClaudeMascot {
+                        id: splashMascot
+
+                        property string mood: "wave"
+
+                        Layout.topMargin: Tokens.spacing.large
+                        Layout.leftMargin: 25
+
+                        mascotSize: 56
+                        markColor: root.cCoral
+                        holeColor: root.cSurface
+                        animation: mood
+
+                        onFinished: mood = "idle"
+                        onVisibleChanged: if (visible)
+                            mood = "wave"
+
+                        Timer {
+                            running: splashMascot.visible
+                            interval: 45000
+                            onTriggered: splashMascot.mood = "sleep"
+                        }
+                    }
                 }
             }
 
@@ -371,20 +403,16 @@ Item {
                 Layout.leftMargin: Tokens.padding.medium
                 spacing: Tokens.spacing.small
 
-                Image {
-                    visible: root.busy
-                    source: Qt.resolvedUrl("../../assets/claude-spark.svg")
-                    sourceSize.width: 12
-                    sourceSize.height: 12
-                    smooth: true
+                // Lifting while it thinks, a hop when the answer lands.
+                ClaudeMascot {
+                    Layout.alignment: Qt.AlignVCenter
 
-                    RotationAnimator on rotation {
-                        running: root.busy
-                        loops: Animation.Infinite
-                        from: 0
-                        to: 360
-                        duration: 3000
-                    }
+                    mascotSize: 22
+                    markColor: root.busy ? root.cCoral : root.cMuted
+                    holeColor: root.cSurface
+                    animation: root.busy ? "curl" : root.mascotMood
+
+                    onFinished: root.mascotMood = "idle"
                 }
 
                 StyledText {
