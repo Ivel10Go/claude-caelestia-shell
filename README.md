@@ -35,6 +35,12 @@ screen.
 
 ![Shimeji poses: idle, two walk frames, look up, sleep, lay down, dangle, eat](docs/shimeji.png)
 
+**Typing animation** — the mascot at a laptop, replacing the bongocat under the
+media player. It plays while music does, and caelestia scales its speed by the
+tracked BPM, so it types along to the beat.
+
+![Four typing frames: both paws up, left down, both up, right down](docs/typing.png)
+
 ## Requirements
 
 - [caelestia-shell](https://github.com/caelestia-dots/shell) (or a fork, e.g.
@@ -72,6 +78,7 @@ up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
 | `scheme/apply.py` | applies a scheme desktop-wide |
 | `shimeji/claude/` | desktop-pet sprites |
 | `shimeji/generate.py` | regenerates the sprites |
+| `mediagif/` | the typing animation and its generator |
 | `wallpaper/generate.py` | regenerates the marks and wallpaper |
 | `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
 
@@ -115,6 +122,20 @@ floating windows — set it to `false` if you want them around all the time.
 The sprites are generated, not hand-drawn: `shimeji/generate.py` redraws the
 mark's own geometry per pose, so tweaking a leg lift or an eye shape is an edit
 to a table rather than to sixteen images.
+
+## Typing animation
+
+The media widget plays whatever `paths.mediaGif` points at, so this needs no
+patched QML:
+
+```json
+"paths": {
+    "mediaGif": "root:/assets/claude-typing.gif"
+}
+```
+
+`general.mediaGifSpeedAdjustment` (default `300`) divides the tracked BPM to get
+the playback speed — lower it to make the mascot type faster.
 
 ## Notes
 

@@ -39,6 +39,10 @@ info "installing shimeji sprites"
 mkdir -p "$USER_DIR/assets/shimeji/claude"
 cp "$REPO/shimeji/claude/"*.png "$USER_DIR/assets/shimeji/claude/"
 
+# ── 2c. media gif ────────────────────────────────────────────────────────────
+info "installing typing animation"
+cp "$REPO/mediagif/claude-typing.gif" "$USER_DIR/assets/"
+
 # ── 3. colour scheme ─────────────────────────────────────────────────────────
 info "applying colour scheme"
 python3 "$REPO/scheme/apply.py" "${1:-dark}"
