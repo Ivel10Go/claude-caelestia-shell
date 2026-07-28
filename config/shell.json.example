@@ -1,0 +1,89 @@
+{
+    "appearance": {
+        "transparency": {
+            "base": 0.7222502055921053,
+            "enabled": true
+        }
+    },
+    "background": {
+        "desktopClock": {
+            "enabled": true,
+            "position": "top-right",
+            "scale": 1.3
+        },
+        "desktopLyrics": {
+            "enabled": true
+        },
+        "videoWallpaperPaused": false,
+        "visualiser": {
+            "enabled": true
+        }
+    },
+    "bar": {
+        "entries": [
+            {
+                "enabled": true,
+                "id": "logo"
+            },
+            {
+                "enabled": true,
+                "id": "workspaces"
+            },
+            {
+                "enabled": true,
+                "id": "spacer"
+            },
+            {
+                "enabled": true,
+                "id": "activeWindow"
+            },
+            {
+                "enabled": true,
+                "id": "dock"
+            },
+            {
+                "enabled": true,
+                "id": "spacer"
+            },
+            {
+                "enabled": true,
+                "id": "tray"
+            },
+            {
+                "enabled": false,
+                "id": "github"
+            },
+            {
+                "enabled": true,
+                "id": "clock"
+            },
+            {
+                "enabled": true,
+                "id": "statusIcons"
+            },
+            {
+                "enabled": true,
+                "id": "power"
+            }
+        ],
+        "position": "bottom"
+    },
+    "border": {
+        "rounding": 14,
+        "thickness": 4
+    },
+    "launcher": {
+        "favouriteApps": [
+            "firefox",
+            "spotify"
+        ]
+    },
+    "services": {
+        "quickShareAutoStart": true,
+        "smartScheme": true
+    },
+    "shimeji": {
+        "count": 10,
+        "enabled": false
+    }
+}

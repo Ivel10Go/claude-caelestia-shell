@@ -1,0 +1,105 @@
+# claude-caelestia-shell
+
+A Claude-styled theme for [caelestia-shell](https://github.com/caelestia-dots/shell) —
+Anthropic's warm coral palette across the whole desktop, plus a Claude Code tab
+in the dashboard that talks to your local `claude` CLI.
+
+![The Claude Code tab in the caelestia dashboard](docs/dashboard.png)
+
+## What it changes
+
+**Colour scheme** — a `claude` scheme (dark + light) built on the Anthropic
+palette: coral `#D97757` as primary, kraft `#D4A27F` as secondary, manilla
+`#EBDBBC` as tertiary, over warm neutrals `#1F1E1D` → `#3A3A37`. Terminal
+colours are deliberately warm rather than the usual neon ANSI set.
+
+Because caelestia fans its palette out through one routine, applying the scheme
+themes the shell, Hyprland borders, GTK and Qt apps, the terminal, btop, htop,
+nvtop, fuzzel, Spicetify, Discord and Papirus icons in one go.
+
+**Claude Code tab** — a dashboard tab modelled on the CLI: monospace
+throughout, `> text` for your turns and a coral `⏺` for Claude's, a bordered
+prompt box, a `cwd:` line, and a status row (`⏵⏵ ready` / `Thinking… (12s)`).
+
+It shells out to your existing `claude` CLI, so there is no API key to manage —
+it uses whatever you are already logged in as. Session context is kept with a
+generated UUID (`--session-id` on the first turn, `--resume` after that).
+
+**Marks** — the Claude spark and the Claude Code mark, used as the bar logo,
+the dashboard tab icon, in the tab header and splash, as a spinner while
+Claude is thinking, and in the wallpaper.
+
+## Requirements
+
+- [caelestia-shell](https://github.com/caelestia-dots/shell) (or a fork, e.g.
+  [dim-ghub/caelestia-shell](https://github.com/dim-ghub/caelestia-shell))
+- `caelestia-cli`
+- [Claude Code](https://claude.com/claude-code) on your `PATH` — only needed
+  for the tab, the theme works without it
+- ImageMagick, if you want to regenerate the wallpaper
+
+## Install
+
+```sh
+git clone https://github.com/Ivel10Go/claude-caelestia-shell
+cd claude-caelestia-shell
+./install.sh          # or: ./install.sh light
+```
+
+The shell's QML ships in `/etc/xdg/quickshell/caelestia`, which is root-owned.
+Quickshell prefers `~/.config/quickshell/caelestia` when it exists, so the
+installer copies the tree there once and patches the copy. Nothing needs root,
+and the packaged files stay untouched as a fallback.
+
+**The trade-off:** once that user copy exists it shadows the packaged one, so
+upgrading caelestia-shell will no longer change what you actually run. To pick
+up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
+`./install.sh`.
+
+## Layout
+
+| Path | |
+|---|---|
+| `assets/` | the spark and Claude Code marks (SVG) |
+| `shell/modules/` | patched QML, mirroring the shell's own tree |
+| `scheme/claude/main/` | `dark.txt` / `light.txt` colour definitions |
+| `scheme/apply.py` | applies a scheme desktop-wide |
+| `wallpaper/generate.py` | regenerates the marks and wallpaper |
+| `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
+
+Four QML files are touched. `ClaudeTab.qml` is new; `Content.qml` registers the
+tab, `Tabs.qml` gains an optional image icon so the tab can use the spark
+instead of a material glyph, and `OsIcon.qml` swaps the distro logo in the bar
+for the Claude Code mark.
+
+## Switching schemes
+
+```sh
+./scheme/apply.py dark
+./scheme/apply.py light
+```
+
+caelestia only discovers schemes inside its Python package directory, which is
+root-owned and wiped on every `caelestia-cli` update. `apply.py` sidesteps that
+by writing the colours into caelestia's state and calling the same
+`apply_colours` routine the CLI uses.
+
+The consequence is that `claude` will not show up in `caelestia scheme list`,
+and picking another scheme from the GUI replaces it — re-run `apply.py` to get
+it back.
+
+## Notes
+
+- The tab passes your prompt as its own argv entry rather than through a shell,
+  so there is no command-injection surface.
+- Responses arrive in one piece; there is no token streaming, so long answers
+  sit on `Thinking…` for a while.
+- Rendering covers fenced code blocks, inline code and bold. Everything else is
+  shown literally.
+
+## Licence
+
+GPL-3.0-only, matching caelestia-shell — the patched QML files are derivative
+works of it. The Claude and Claude Code marks are trademarks of Anthropic and
+are included here for use with Anthropic's own tooling; they are not covered by
+this licence.
