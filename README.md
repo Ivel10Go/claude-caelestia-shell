@@ -40,11 +40,11 @@ screen.
 
 ![Shimeji poses: idle, two walk frames, look up, sleep, lay down, dangle, eat](docs/shimeji.png)
 
-**Typing animation** — the mascot at a laptop, replacing the bongocat under the
-media player. It plays while music does, and caelestia scales its speed by the
-tracked BPM, so it types along to the beat.
+**Typing animation** — the mascot hunched over a laptop, replacing the bongocat
+under the media player. It plays while music does, and caelestia scales its
+speed by the tracked BPM, so it types along to the beat.
 
-![Four typing frames: both paws up, left down, both up, right down](docs/typing.png)
+![The mascot side on at a laptop, one paw dropping onto the keys and lifting again](mediagif/claude-typing.gif)
 
 ## Requirements
 
@@ -198,6 +198,18 @@ patched QML:
 
 `general.mediaGifSpeedAdjustment` (default `300`) divides the tracked BPM to get
 the playback speed — lower it to make the mascot type faster.
+
+The staging follows the mascot in Claude Code itself: side on rather than face
+on, a darker band down its back, one visible eye with a step bitten out of the
+front edge, and the laptop as a plain slab with the lid stepping away at 45°.
+One paw does the work, dropping onto the keys and lifting again over four frames
+while the body bobs. The delays are even on purpose — caelestia stretches them
+to the beat, and uneven ones would fight it.
+
+`mediagif/generate.py` draws it: the art is axis-aligned rectangles on an 8px
+grid, so it goes straight into an indexed bitmap and out as a GIF from python3
+alone — no SVG, no ImageMagick, and per-frame delays come for free if you ever
+want them.
 
 ## Notes
 
