@@ -47,6 +47,11 @@ speed by the tracked BPM, so it types along to the beat.
 
 ![The mascot side on at a laptop, one paw dropping onto the keys and lifting again](mediagif/claude-typing.gif)
 
+**Login screen** — an SDDM theme in the same palette, with the mascot waiting
+above the clock. [More below](#login-screen).
+
+![The SDDM greeter: mascot above a large clock, over a blurred coral spark](docs/sddm.png)
+
 ## Requirements
 
 - [caelestia-shell](https://github.com/caelestia-dots/shell) (or a fork, e.g.
@@ -90,6 +95,8 @@ up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
 | `mascot/capture.py` | redraws `docs/mascot.png` from the real component |
 | `shell/modules/shimeji/ShimejiSprite.qml` | drives the desktop pets from the mascot rig |
 | `wallpaper/generate.py` | regenerates the marks and wallpaper |
+| `sddm/claude/` | the SDDM login theme |
+| `sddm/install.sh` | installs it (the only part needing root) |
 | `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
 
 Six QML files ship. `ClaudeTab.qml` and `mascot/ClaudeMascot.qml` are new;
@@ -230,6 +237,38 @@ to the beat, and uneven ones would fight it.
 grid, so it goes straight into an indexed bitmap and out as a GIF from python3
 alone — no SVG, no ImageMagick, and per-frame delays come for free if you ever
 want them.
+
+## Login screen
+
+```sh
+sudo ./sddm/install.sh
+```
+
+This is the one part of the repo that needs root — SDDM reads themes from
+`/usr/share/sddm/themes` and its config from `/etc/sddm.conf.d`, and its greeter
+runs as its own user before yours exists. The script installs the theme
+alongside whatever you already have and drops a `20-claude.conf` that selects
+it, so nothing existing is overwritten and reverting means deleting one file.
+
+The theme derives from `matugen-minimal` (MIT), keeping its layout, blur and
+cross-fade between the clock and the password prompt. What changes is
+`Colors.qml` — the same values as `scheme/claude/main/dark.txt` — a centred
+wallpaper, and the mascot.
+
+`ClaudeMascot.qml` drops in unmodified because it only imports `QtQuick`: no
+Quickshell, no caelestia services, nothing that exists only once you are logged
+in. It idles above the clock, waves when you start typing, and flops onto its
+side for a couple of seconds on a wrong password.
+
+It sits outside both the clock and the auth module rather than inside either,
+since those two cross-fade against each other and it has to stay up through the
+switch — it just rides up slightly to make room.
+
+To see it without logging out:
+
+```sh
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/claude
+```
 
 ## Notes
 

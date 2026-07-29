@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 wallpaper/claude-wallpaper.svg
+
+# Copied in by sddm/install.sh from the canonical locations, so the theme and
+# the shell can never drift apart.
+sddm/claude/ClaudeMascot.qml
+sddm/claude/claude-spark.svg
