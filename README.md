@@ -34,9 +34,10 @@ dumbbell while Claude is thinking, hops when the answer lands, dozes off if you
 leave the tab open, and waves back from the bar logo when you point at it.
 [More below](#animated-mascot).
 
-**Desktop pets** — the Claude Code creature as a shimeji, redrawn in each pose
-caelestia's shimeji player asks for, so it wanders along the bottom of your
-screen.
+**Desktop pets** — the Claude Code creature as a shimeji, wandering along the
+bottom of your screen. It runs on the same rig as the animated mascot rather
+than baked frames, so it waddles, dangles and dozes off with the same live
+timelines described [below](#animated-mascot).
 
 ![Shimeji poses: idle, two walk frames, look up, sleep, lay down, dangle, eat](docs/shimeji.png)
 
@@ -87,14 +88,17 @@ up upstream changes, delete `~/.config/quickshell/caelestia` and re-run
 | `shell/modules/mascot/` | the animated mascot component |
 | `mascot/preview.qml` | runs every mascot animation side by side |
 | `mascot/capture.py` | redraws `docs/mascot.png` from the real component |
+| `shell/modules/shimeji/ShimejiSprite.qml` | drives the desktop pets from the mascot rig |
 | `wallpaper/generate.py` | regenerates the marks and wallpaper |
 | `config/shell.json.example` | a `~/.config/caelestia/shell.json` to crib from |
 
-Five QML files ship. `ClaudeTab.qml` and `mascot/ClaudeMascot.qml` are new;
+Six QML files ship. `ClaudeTab.qml` and `mascot/ClaudeMascot.qml` are new;
 `Content.qml` registers the tab, `Tabs.qml` gains an optional image icon so the
-tab can use the spark instead of a material glyph, and `OsIcon.qml` swaps the
+tab can use the spark instead of a material glyph, `OsIcon.qml` swaps the
 distro logo in the bar for the Claude Code mark — as the mascot, so it can react
-to the pointer.
+to the pointer — and `shimeji/ShimejiSprite.qml` renders the mascot instead of
+a flipbook when the configured sprite path is ours, falling back to the
+original `Image` for any other set.
 
 ## Switching schemes
 
@@ -137,6 +141,10 @@ ClaudeMascot {
 | `wave` | a hello, three swings of the nubs, back to neutral |
 | `celebrate` | crouch, jump, landing squash and a springy settle |
 | `sleep` | eyes shut, long slow breathing, a `z` drifting off |
+| `walk` | a bouncy waddle, alternating leg pairs |
+| `lookUp` | glances skyward, still breathing |
+| `dangle` | hangs loosely by the scruff, swinging |
+| `layDown` | flattened out, resting but not asleep |
 
 ![Each animation sampled across five moments: idle, think, curl, wave, celebrate, sleep](docs/mascot.png)
 
@@ -158,6 +166,7 @@ Where it shows up:
 - **bar logo** — still on its own, waves on hover, hops on click
 - **Claude Code splash** — waves once, then breathes; falls asleep after 45s
 - **status row** — does curls while `Thinking…`, hops when the reply lands
+- **desktop pets** — walks, dangles, lays down and sleeps; see below
 
 To see all of them without installing anything:
 
@@ -181,9 +190,20 @@ Enable them in `~/.config/caelestia/shell.json`:
 `autoHide` keeps them out of the way unless the workspace is empty or only has
 floating windows — set it to `false` if you want them around all the time.
 
-The sprites are generated, not hand-drawn: `shimeji/generate.py` redraws the
-mark's own geometry per pose, so tweaking a leg lift or an eye shape is an edit
-to a table rather than to sixteen images.
+`shell/modules/shimeji/ShimejiSprite.qml` checks the configured `shimeji.path`:
+when it points at `assets/shimeji/claude/` — the default above — it swaps
+caelestia's flipbook `Image` for a live `ClaudeMascot` and drives it from the
+same `currentAnim` state the physics loop already tracks, since that state
+machine's names (`idle`, `walk`, `dangle`, `layDown`, `sleep`, `lookUp`) are
+exactly the rig's own animation names. Point `shimeji.path` at any other sprite
+set — Pusheen, something custom — and it falls back to the original `Image`
+untouched, so the general-purpose mechanism still works for anyone who wants it.
+
+`shimeji/claude/*.png` and `shimeji/generate.py` are what the pets looked like
+before this: sixteen baked frames, generated rather than hand-drawn, redrawing
+the mark's own geometry per pose. They stay in the repo as the reference the
+rig's `walk`/`dangle`/`layDown`/`lookUp` timelines were built to match, and as
+a fallback for anyone who points a config at them directly.
 
 ## Typing animation
 

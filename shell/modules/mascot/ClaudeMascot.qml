@@ -29,7 +29,7 @@ Item {
 
     // ── public API ───────────────────────────────────────────────────────────
     property real mascotSize: 48
-    // idle | think | curl | wave | celebrate | sleep
+    // idle | think | curl | wave | celebrate | sleep | walk | lookUp | dangle | layDown
     property string animation: "idle"
     property bool playing: true
     property color markColor: "#D97757"
@@ -312,7 +312,7 @@ Item {
 
     // ── blinking, on its own clock so it never lands on the beat ────────────
     Timer {
-        running: root.playing && (root.animation === "idle" || root.animation === "think")
+        running: root.playing && (root.animation === "idle" || root.animation === "think" || root.animation === "walk" || root.animation === "lookUp" || root.animation === "dangle")
         interval: 2400
         repeat: true
         onTriggered: {
@@ -1103,6 +1103,253 @@ Item {
         }
 
         onFinished: root.finished("celebrate")
+    }
+
+    // ── walk: a bouncy waddle, alternating leg pairs ─────────────────────────
+    SequentialAnimation {
+        running: root.playing && root.animation === "walk"
+        loops: Animation.Infinite
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "legLiftA"
+                to: 1.3
+                duration: 150
+                easing.type: Easing.OutQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                to: -0.5
+                duration: 150
+                easing.type: Easing.OutQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                to: -3
+                duration: 150
+                easing.type: Easing.OutQuad
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "legLiftA"
+                to: 0
+                duration: 150
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "legLiftB"
+                to: 1.3
+                duration: 150
+                easing.type: Easing.OutQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                to: 0.15
+                duration: 150
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                to: 3
+                duration: 150
+                easing.type: Easing.OutQuad
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "legLiftB"
+                to: 0
+                duration: 150
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                to: 0
+                duration: 150
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                to: 0
+                duration: 150
+                easing.type: Easing.InOutQuad
+            }
+        }
+    }
+
+    // ── lookUp: pauses to glance skyward, still breathing ────────────────────
+    SequentialAnimation {
+        running: root.playing && root.animation === "lookUp"
+        loops: Animation.Infinite
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                from: 0.15
+                to: -0.35
+                duration: 900
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "eyeDy"
+                to: -0.9
+                duration: 900
+                easing.type: Easing.InOutSine
+            }
+        }
+        NumberAnimation {
+            target: root
+            property: "bodyDy"
+            to: 0.15
+            duration: 1100
+            easing.type: Easing.InOutSine
+        }
+    }
+
+    // ── dangle: hangs loosely by the scruff, swinging ────────────────────────
+    SequentialAnimation {
+        running: root.playing && root.animation === "dangle"
+        loops: Animation.Infinite
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                from: 0
+                to: -12
+                duration: 480
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLen"
+                from: 3
+                to: 4.4
+                duration: 480
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLiftA"
+                from: 0
+                to: 0.6
+                duration: 480
+                easing.type: Easing.InOutSine
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                to: 10
+                duration: 560
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLiftA"
+                to: 0
+                duration: 560
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLiftB"
+                to: 0.6
+                duration: 560
+                easing.type: Easing.InOutSine
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "tilt"
+                to: 0
+                duration: 420
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLiftB"
+                to: 0
+                duration: 420
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLen"
+                to: 3
+                duration: 420
+                easing.type: Easing.InOutSine
+            }
+        }
+    }
+
+    // ── layDown: flattened out, resting but not asleep ──────────────────────
+    SequentialAnimation {
+        running: root.playing && root.animation === "layDown"
+        loops: Animation.Infinite
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "squash"
+                from: 2
+                to: 2.4
+                duration: 1500
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                from: 1.4
+                to: 1.7
+                duration: 1500
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "legLen"
+                to: 1.2
+                duration: 500
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "eyeOpen"
+                to: 0.5
+                duration: 500
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "squash"
+                to: 2
+                duration: 1700
+                easing.type: Easing.InOutSine
+            }
+            NumberAnimation {
+                target: root
+                property: "bodyDy"
+                to: 1.4
+                duration: 1700
+                easing.type: Easing.InOutSine
+            }
+        }
     }
 
     // ── sleep: shut eyes, long slow breathing ───────────────────────────────
